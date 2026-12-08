@@ -44,6 +44,12 @@ let
       test -d ${profile}/share/postgresql
       touch "$out"
     '';
+  checkLifecycle =
+    line: configuration:
+    import ./test/lifecycle.nix {
+      inherit pkgs line;
+      profile = profileFor configuration;
+    };
   lineTests = import ../../_shared/test/lines.nix {
     inherit evalSystem pkgs lib;
     moduleDirectory = ./.;
@@ -99,10 +105,7 @@ in
         pg_config = "${newestTools.pgConfig}/bin/pg_config";
       };
     };
-    lifecycle = import ./test/lifecycle.nix {
-      inherit pkgs;
-      profile = profileFor defaultConfiguration;
-      line = metadata.default;
-    };
+    lifecycle = checkLifecycle metadata.default defaultConfiguration;
+    lifecycle-19 = checkLifecycle "19" configurations."19";
   };
 }

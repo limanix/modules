@@ -1,4 +1,4 @@
 description = "PostgreSQL database server and command-line tools."
 
-versions = ["16", "17", "18"]
+versions = ["16", "17", "18", "19"]
 default = "18"
