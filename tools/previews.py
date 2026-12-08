@@ -16,6 +16,7 @@ import termios
 import time
 from collections.abc import Callable
 from html import escape
+from itertools import islice
 from pathlib import Path
 from typing import Any
 
@@ -40,27 +41,40 @@ end
 
 return M
 """
-TERMINAL = {
-    "black": "background_darker",
-    "red": "red",
-    "green": "green",
-    "brown": "yellow",
-    "blue": "blue",
-    "magenta": "purple",
-    "cyan": "cyan",
-    "white": "subtle",
-    "brightblack": "muted",
-    "brightred": "red",
-    "brightgreen": "green",
-    "brightbrown": "yellow",
-    "brightblue": "blue",
-    "brightmagenta": "pink",
-    "brightcyan": "cyan",
-    "brightwhite": "foreground",
+ANSI_COLORS = {
+    base + offset: (selector, first_slot + offset)
+    for base, selector, first_slot in ((30, 38, 0), (40, 48, 0), (90, 38, 8), (100, 48, 8))
+    for offset in range(8)
 }
 
 
 class Screen(pyte.Screen):
+    def __init__(self, columns: int, rows: int, terminal_palette: list[str]) -> None:
+        super().__init__(columns, rows)
+        self.terminal_palette = [bytes.fromhex(color[1:]) for color in terminal_palette]
+
+    def select_graphic_rendition(self, *attrs: int) -> None:
+        # Resolve indexed colors before pyte decodes them to the same RGB strings as truecolor.
+        parameters = iter(attrs)
+        resolved = []
+        for attr in parameters:
+            if attr in ANSI_COLORS:
+                selector, index = ANSI_COLORS[attr]
+                resolved.extend((selector, 2, *self.terminal_palette[index]))
+            elif attr in (38, 48):
+                resolved.append(attr)
+                mode = next(parameters, None)
+                if mode is None:
+                    break
+                values = tuple(islice(parameters, {2: 3, 5: 1}.get(mode, 0)))
+                if mode == 5 and values and 0 <= values[0] < len(self.terminal_palette):
+                    resolved.extend((2, *self.terminal_palette[values[0]]))
+                else:
+                    resolved.extend((mode, *values))
+            else:
+                resolved.append(attr)
+        super().select_graphic_rendition(*resolved)
+
     def report_device_status(self, mode: int, **_: Any) -> None:
         pass
 
@@ -128,7 +142,7 @@ def capture_theme(scene: dict[str, Any], home: Path) -> pyte.Screen:
         ["select-pane", "-t", "work:0.0"],
     ):
         subprocess.run([*tmux, *command], env=environment, check=True)
-    screen = Screen(COLUMNS, ROWS)
+    screen = Screen(COLUMNS, ROWS, scene["terminalPalette"])
     stream = pyte.ByteStream(screen)
     pid, descriptor = pty.fork()
     if pid == 0:
@@ -215,7 +229,7 @@ def capture_prompt(scene: dict[str, Any], home: Path) -> pyte.Screen:
         "/home/dev/greeter",
     ]
     options = ["-f", "-i"] if scene["shell"] == "zsh" else ["--norc", "--noprofile", "-i"]
-    screen = Screen(PROMPT_COLUMNS, PROMPT_ROWS)
+    screen = Screen(PROMPT_COLUMNS, PROMPT_ROWS, scene["terminalPalette"])
     stream = pyte.ByteStream(screen)
     pid, descriptor = pty.fork()
     if pid == 0:
@@ -254,11 +268,9 @@ def capture_prompt(scene: dict[str, Any], home: Path) -> pyte.Screen:
     return screen
 
 
-def paint(color: str, palette: dict[str, str], default: str) -> str:
+def paint(color: str, default: str) -> str:
     if color == "default":
         return default
-    if color in TERMINAL:
-        return palette[TERMINAL[color]]
     return "#" + color.lower()
 
 
@@ -272,8 +284,8 @@ def svg(screen: pyte.Screen, palette: dict[str, str], title: str, columns: int, 
         cells = []
         for column in range(columns):
             cell = line[column]
-            foreground = paint(cell.fg, palette, palette["foreground"])
-            background = paint(cell.bg, palette, palette["background"])
+            foreground = paint(cell.fg, palette["foreground"])
+            background = paint(cell.bg, palette["background"])
             if cell.reverse:
                 foreground, background = background, foreground
             cells.append(

@@ -82,6 +82,7 @@ def shared_settings(
     client, key_mode="vi", terminal="tmux-256color", escape_time="10",
     status_style="bg=default,fg=default", pane_border="fg=magenta",
     mode_style="fg=magenta,bg=default,reverse",
+    window_style="default",
 ):
     assert client.text("show-options", "-gv", "mouse") == "on"
     assert client.text("show-options", "-sv", "set-clipboard") == "on"
@@ -98,6 +99,7 @@ def shared_settings(
         ("status-style", status_style),
         ("pane-active-border-style", pane_border),
         ("mode-style", mode_style),
+        ("window-style", window_style),
     ]:
         actual = client.text("show-options", "-gv", option)
         assert set(actual.split(",")) == set(expected.split(",")), (option, actual, expected)
@@ -119,6 +121,7 @@ client = Client(
 )
 try:
     shared_settings(client)
+    assert client.text("show-options", "-gqv", "pane-colours[4]") == ""
     client.wait(capture.exists)
     left = client.text("display-message", "-p", "#{pane_id}")
     right = client.text(
@@ -208,6 +211,8 @@ try:
     shared_settings(
         client, "emacs", "screen-256color", "25",
         "bg=black,fg=white", "fg=blue", "bg=blue,fg=white",
+        window_style="bg=white,fg=black",
     )
+    assert client.text("show-options", "-gqv", "pane-colours[4]") == "#81a1c1"
 finally:
     client.close()

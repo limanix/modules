@@ -1,0 +1,298 @@
+--- a/internal/ui/config.go
++++ b/internal/ui/config.go
+@@ -57,6 +57,12 @@
+ // HasSkin returns true if a skin file was located.
+ func (c *Configurator) HasSkin() bool {
+ 	return c.skinFile != ""
++}
++
++// UsesLimaNixSkin reports whether the active skin is the LimaNix fallback.
++func (c *Configurator) UsesLimaNixSkin() bool {
++	fallback := os.Getenv("LMX_K9S_FALLBACK_SKIN")
++	return fallback != "" && c.skinFile == fallback
+ }
+ 
+ // CustomViewsWatcher watches for view config file changes.
+--- a/internal/xray/tree_node.go
++++ b/internal/xray/tree_node.go
+@@ -346,9 +346,10 @@
+ 	return nil
+ }
+ 
+-// Title computes the node title.
+-func (t *TreeNode) Title(noIcons bool) string {
+-	return t.computeTitle(noIcons)
++// Title computes the node title. A foreground of "-" inherits the tree's text
++// color, which the tree reverses for the selected node.
++func (t *TreeNode) Title(noIcons bool, foreground string) string {
++	return t.computeTitle(noIcons, foreground)
+ }
+ 
+ // ----------------------------------------------------------------------------
+@@ -395,12 +396,12 @@
+ 	return meta.SingularName
+ }
+ 
+-func (t TreeNode) computeTitle(noIcons bool) string {
++func (t TreeNode) computeTitle(noIcons bool, foreground string) string {
+ 	if !noIcons {
+-		return t.toEmojiTitle()
+-	}
+-
+-	return t.toTitle()
++		return t.toEmojiTitle(foreground)
++	}
++
++	return t.toTitle(foreground)
+ }
+ 
+ const (
+@@ -409,9 +410,9 @@
+ 	toast       = "TOAST"
+ )
+ 
+-func (t TreeNode) toTitle() (title string) {
++func (t TreeNode) toTitle(foreground string) (title string) {
+ 	_, n := client.Namespaced(t.ID)
+-	color, status := "white", "OK"
++	color, status := foreground, "OK"
+ 	if v, ok := t.Extras[StatusKey]; ok {
+ 		switch v {
+ 		case ToastStatus:
+@@ -434,23 +435,23 @@
+ 	}
+ 
+ 	if !t.IsLeaf() {
+-		title += fmt.Sprintf("[white::d](%d[-::d])[-::-]", t.CountChildren())
++		title += fmt.Sprintf("[%s::d](%d[-::d])[-::-]", foreground, t.CountChildren())
+ 	}
+ 
+ 	info, ok := t.Extras[InfoKey]
+ 	if !ok {
+ 		return
+ 	}
+-	title += fmt.Sprintf(" [antiquewhite::][%s][::]", info)
++	title += fmt.Sprintf(" [%s::][%s][::]", infoForeground(foreground), info)
+ 
+ 	return
+ }
+ 
+ const colorFmt = "%s [%s::b]%s[::]"
+ 
+-func (t TreeNode) toEmojiTitle() (title string) {
++func (t TreeNode) toEmojiTitle(foreground string) (title string) {
+ 	_, n := client.Namespaced(t.ID)
+-	color, status := "white", "OK"
++	color, status := foreground, "OK"
+ 	if v, ok := t.Extras[StatusKey]; ok {
+ 		switch v {
+ 		case ToastStatus:
+@@ -467,16 +468,23 @@
+ 
+ 	title = fmt.Sprintf(colorFmt, toEmoji(t.GVR), color, n)
+ 	if !t.IsLeaf() {
+-		title += fmt.Sprintf("[white::d](%d[-::d])[-::-]", t.CountChildren())
++		title += fmt.Sprintf("[%s::d](%d[-::d])[-::-]", foreground, t.CountChildren())
+ 	}
+ 
+ 	info, ok := t.Extras[InfoKey]
+ 	if !ok {
+ 		return
+ 	}
+-	title += fmt.Sprintf(" [antiquewhite::][%s][::]", info)
++	title += fmt.Sprintf(" [%s::][%s][::]", infoForeground(foreground), info)
+ 
+ 	return
++}
++
++func infoForeground(foreground string) string {
++	if foreground == "-" {
++		return foreground
++	}
++	return "antiquewhite"
+ }
+ 
+ func toEmoji(gvr *client.GVR) string {
+--- a/internal/view/xray.go
++++ b/internal/view/xray.go
+@@ -11,7 +11,6 @@
+ 
+ 	"github.com/derailed/k9s/internal"
+ 	"github.com/derailed/k9s/internal/client"
+-	"github.com/derailed/k9s/internal/config"
+ 	"github.com/derailed/k9s/internal/dao"
+ 	"github.com/derailed/k9s/internal/model"
+ 	"github.com/derailed/k9s/internal/render"
+@@ -561,7 +560,7 @@
+ }
+ 
+ func (x *Xray) update(node *xray.TreeNode) {
+-	root := makeTreeNode(node, x.ExpandNodes(), x.app.Config.K9s.UI.NoIcons, x.app.Styles)
++	root := x.makeTreeNode(node)
+ 	if node == nil {
+ 		x.app.QueueUpdateDraw(func() {
+ 			x.SetRoot(root)
+@@ -611,7 +610,7 @@
+ }
+ 
+ func (x *Xray) hydrate(parent *tview.TreeNode, n *xray.TreeNode) {
+-	node := makeTreeNode(n, x.ExpandNodes(), x.app.Config.K9s.UI.NoIcons, x.app.Styles)
++	node := x.makeTreeNode(n)
+ 	for _, c := range n.Children {
+ 		x.hydrate(node, c)
+ 	}
+@@ -797,15 +796,19 @@
+ 	return true
+ }
+ 
+-func makeTreeNode(node *xray.TreeNode, expanded, showIcons bool, styles *config.Styles) *tview.TreeNode {
++func (x *Xray) makeTreeNode(node *xray.TreeNode) *tview.TreeNode {
+ 	n := tview.NewTreeNode("No data...")
+ 	if node != nil {
+-		n.SetText(node.Title(showIcons))
++		foreground := "white"
++		if x.app.UsesLimaNixSkin() {
++			foreground = "-"
++		}
++		n.SetText(node.Title(x.app.Config.K9s.UI.NoIcons, foreground))
+ 		n.SetReference(node.Spec())
+ 	}
+ 	n.SetSelectable(true)
+-	n.SetExpanded(expanded)
+-	n.SetColor(styles.Xray().CursorColor.Color())
++	n.SetExpanded(x.ExpandNodes())
++	n.SetColor(x.app.Styles.Xray().CursorColor.Color())
+ 	n.SetSelectedFunc(func() {
+ 		n.SetExpanded(!n.IsExpanded())
+ 	})
+--- a/internal/tchart/component.go
++++ b/internal/tchart/component.go
+@@ -13,6 +13,7 @@
+ 	*tview.Box
+ 
+ 	bgColor, noColor           tcell.Color
++	legendColor               tcell.Color
+ 	focusFgColor, focusBgColor string
+ 	seriesColors               []tcell.Color
+ 	dimmed                     tcell.Style
+@@ -24,9 +25,10 @@
+ // NewComponent returns a new component.
+ func NewComponent(id string) *Component {
+ 	return &Component{
+-		Box:     tview.NewBox(),
+-		id:      id,
+-		noColor: tcell.ColorDefault,
++		Box:         tview.NewBox(),
++		id:          id,
++		noColor:     tcell.ColorDefault,
++		legendColor: tcell.ColorWhite,
+ 		seriesColors: []tcell.Color{
+ 			tcell.ColorGreen,
+ 			tcell.ColorOrange,
+@@ -53,6 +55,13 @@
+ // ID returns the component ID.
+ func (c *Component) ID() string {
+ 	return c.id
++}
++
++// SetLegendColor sets the default foreground of the legend.
++func (c *Component) SetLegendColor(color tcell.Color) {
++	c.mx.Lock()
++	defer c.mx.Unlock()
++	c.legendColor = color
+ }
+ 
+ // SetLegend sets the component legend.
+--- a/internal/tchart/gauge.go
++++ b/internal/tchart/gauge.go
+@@ -108,7 +108,7 @@
+ 		if g.HasFocus() {
+ 			legend = fmt.Sprintf("[%s:%s:]", g.focusFgColor, g.focusBgColor) + g.legend + "[::]"
+ 		}
+-		tview.Print(sc, legend, rect.Min.X, o.Y+3, rect.Dx(), tview.AlignCenter, tcell.ColorWhite)
++		tview.Print(sc, legend, rect.Min.X, o.Y+3, rect.Dx(), tview.AlignCenter, g.legendColor)
+ 	}
+ }
+ 
+--- a/internal/tchart/sparkline.go
++++ b/internal/tchart/sparkline.go
+@@ -153,7 +153,7 @@
+ 		if s.HasFocus() {
+ 			legend = fmt.Sprintf("[%s:%s:]", s.focusFgColor, s.focusBgColor) + s.legend + "[::]"
+ 		}
+-		tview.Print(screen, legend, rect.Min.X, rect.Max.Y-1, rect.Dx(), tview.AlignCenter, tcell.ColorWhite)
++		tview.Print(screen, legend, rect.Min.X, rect.Max.Y-1, rect.Dx(), tview.AlignCenter, s.legendColor)
+ 	}
+ }
+ 
+--- a/internal/view/pulse.go
++++ b/internal/view/pulse.go
+@@ -25,8 +25,8 @@
+ )
+ 
+ const (
+-	cpuFmt     = " %s [%s::b]%s[white::-]([%s::]%sm[white::]/[%s::]%sm[-::])"
+-	memFmt     = " %s [%s::b]%s[white::-]([%s::]%sMi[white::]/[%s::]%sMi[-::])"
++	cpuFmt     = " %s [%s::b]%s[%s::-]([%s::]%sm[%s::]/[%s::]%sm[-::])"
++	memFmt     = " %s [%s::b]%s[%s::-]([%s::]%sMi[%s::]/[%s::]%sMi[-::])"
+ 	pulseTitle = "Pulses"
+ 	NSTitleFmt = "[fg:bg:b] %s([hilite:bg:b]%s[fg:bg:-])[fg:bg:-] "
+ 	dirLeft    = 1
+@@ -54,6 +54,7 @@
+ 
+ 	// SetLegend sets the graph legend
+ 	SetLegend(string)
++	SetLegendColor(tcell.Color)
+ 
+ 	SetColorIndex(int)
+ 
+@@ -161,7 +162,12 @@
+ // StylesChanged notifies the skin changed.
+ func (p *Pulse) StylesChanged(s *config.Styles) {
+ 	p.SetBackgroundColor(s.Charts().BgColor.Color())
++	legendColor := tcell.ColorWhite
++	if p.app.UsesLimaNixSkin() {
++		legendColor = s.FgColor()
++	}
+ 	for _, c := range p.charts {
++		c.SetLegendColor(legendColor)
+ 		c.SetFocusColorNames(s.Charts().FocusFgColor.String(), s.Charts().FocusBgColor.String())
+ 		if c.IsDial() {
+ 			c.SetBackgroundColor(s.Charts().DialBgColor.Color())
+@@ -199,6 +205,10 @@
+ 		mem.AddMetric(t.Time, float64(t.Value.CurrentMEM))
+ 	}
+ 
++	legendForeground := "white"
++	if p.app.UsesLimaNixSkin() {
++		legendForeground = "-"
++	}
+ 	last := tt[len(tt)-1]
+ 	perc := client.ToPercentage(last.Value.CurrentCPU, int64(cpu.GetMax()))
+ 	index := int(p.app.Config.K9s.Thresholds.LevelFor("cpu", perc))
+@@ -214,9 +224,11 @@
+ 		cases.Title(language.English).String(client.CpuGVR.R()),
+ 		p.app.Config.K9s.Thresholds.SeverityColor("cpu", perc),
+ 		render.PrintPerc(perc),
++		legendForeground,
+ 		nn[index],
+ 		render.AsThousands(last.Value.CurrentCPU),
+-		"white",
++		legendForeground,
++		legendForeground,
+ 		render.AsThousands(int64(cpu.GetMax())),
+ 	))
+ 
+@@ -234,9 +246,11 @@
+ 		cases.Title(language.English).String(client.MemGVR.R()),
+ 		p.app.Config.K9s.Thresholds.SeverityColor("memory", perc),
+ 		render.PrintPerc(perc),
++		legendForeground,
+ 		nn[index],
+ 		render.AsThousands(last.Value.CurrentMEM),
+-		"white",
++		legendForeground,
++		legendForeground,
+ 		render.AsThousands(int64(mem.GetMax())),
+ 	))
+ }

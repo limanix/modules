@@ -281,6 +281,14 @@
       "with": ["postgres", "theme"]
     },
     {
+      "id": "k9s",
+      "name": "K9s",
+      "text": "A Kubernetes terminal UI with a default skin for named themes.",
+      "kind": "modules",
+      "module": "k9s",
+      "with": ["theme"]
+    },
+    {
       "id": "postgres",
       "name": "PostgreSQL",
       "text": "Open the database in Harlequin, a terminal SQL IDE.",

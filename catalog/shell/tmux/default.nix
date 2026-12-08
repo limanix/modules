@@ -5,7 +5,7 @@
   ...
 }:
 let
-  inherit (config.lmx.capabilities.theme) colors;
+  inherit (config.lmx.capabilities.theme) colors name terminalPalette;
   roles = builtins.attrNames colors;
 
   # Indexed terminal colors use tmux's names.
@@ -38,9 +38,16 @@ let
       "default"
     else
       builtins.elemAt terminal value;
-  styles = lib.replaceStrings (map (role: "@theme-${role}@") roles) (map color roles) (
-    builtins.readFile ./tmux.conf
-  );
+  styles =
+    lib.replaceStrings (map (role: "@theme-${role}@") roles) (map color roles) (
+      builtins.readFile ./tmux.conf
+    )
+    + lib.optionalString (name != "system") ''
+      set -g window-style 'bg=${color "background"},fg=${color "foreground"}'
+    ''
+    + lib.concatLines (
+      lib.imap0 (index: rgb: "set -g pane-colours[${toString index}] '${rgb}'") terminalPalette
+    );
 in
 {
   imports = [ ./help.nix ];

@@ -1,0 +1,4 @@
+[k9s]
+name = "K9s"
+text = "A Kubernetes terminal UI with a default skin for named themes."
+with = ["theme"]

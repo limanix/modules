@@ -2,6 +2,7 @@
 let
   themes = builtins.fromTOML (builtins.readFile ../themes.toml);
   terminal = builtins.fromTOML (builtins.readFile ../ansi.toml);
+  terminalPalettes = builtins.fromTOML (builtins.readFile ../terminal-palettes.toml);
   names = builtins.attrNames themes;
   colorsOf =
     name:
@@ -60,6 +61,20 @@ in
         && picked.dark == themes.${name}.dark
         && builtins.attrNames (colorsOf name) == roles
       ) names;
+    themeTerminalPalettes =
+      builtins.attrNames terminalPalettes == names
+      && (theme [ ]).terminalPalette == [ ]
+      && builtins.all (
+        name:
+        let
+          palette = terminalPalettes.${name};
+        in
+        builtins.length palette == 16
+        && builtins.all (color: builtins.match "#[0-9a-fA-F]{6}" color != null) palette
+        && (chosen name).terminalPalette == palette
+      ) names
+      && builtins.elemAt (chosen "solarized-light").terminalPalette 4 == "#268bd2"
+      && builtins.elemAt (chosen "solarized-light").terminalPalette 7 == "#eee8d5";
   };
   fails = {
     unknownTheme = {
@@ -90,6 +105,13 @@ in
         force
       ];
       message = "lmx.capabilities.theme.ansi' is read-only";
+    };
+    readOnlyTerminalPalette = {
+      modules = [
+        { lmx.capabilities.theme.terminalPalette = [ ]; }
+        force
+      ];
+      message = "lmx.capabilities.theme.terminalPalette' is read-only";
     };
   };
   run.themePalette =

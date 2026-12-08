@@ -34,7 +34,7 @@ let
       gitconfig = config.environment.etc."gitconfig".source;
       neovim = "${config.programs.neovim.finalPackage}/bin/nvim";
       delta = "${delta}/bin/delta";
-      palette = config.lmx.capabilities.theme.palette;
+      inherit (config.lmx.capabilities.theme) palette terminalPalette;
       inherit (themes.${name}) title homepage dark;
     };
   shellDirectory = ../catalog/shell;
@@ -73,7 +73,7 @@ let
       xdg = lib.mapAttrs (_: entry: entry.source) (
         lib.filterAttrs (file: _: file == "liquidpromptrc") config.environment.etc
       );
-      palette = config.lmx.capabilities.theme.palette;
+      inherit (config.lmx.capabilities.theme) palette terminalPalette;
     };
 in
 pkgs.runCommand "catalog-previews"
@@ -95,5 +95,8 @@ pkgs.runCommand "catalog-previews"
   }
   ''
     export TERMINFO_DIRS=${pkgs.ncurses}/share/terminfo
-    python3 ${./previews.py} "$themesPath" "$promptsPath" "$out"
+    cp ${./previews.py} previews.py
+    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD" \
+      LMX_PREVIEW_PALETTES=${../catalog/_shared/terminal-palettes.toml} python3 ${./test_previews.py}
+    python3 previews.py "$themesPath" "$promptsPath" "$out"
   ''

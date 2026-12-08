@@ -14,6 +14,7 @@ let
   preferencesOverride = evaluate [
     module.path
     {
+      lmx.capabilities.theme.name = "nord";
       programs.tmux = {
         keyMode = "emacs";
         terminal = "screen-256color";
@@ -22,6 +23,7 @@ let
           set -g status-style 'bg=black,fg=white'
           set -g pane-active-border-style 'fg=blue'
           set -g mode-style 'bg=blue,fg=white'
+          set -g window-style 'bg=white,fg=black'
         '';
       };
     }
@@ -30,7 +32,7 @@ let
     module.path
     { lmx.capabilities.theme.name = "nord"; }
   ];
-  inherit (themed.config.lmx.capabilities.theme) palette;
+  inherit (themed.config.lmx.capabilities.theme) palette terminalPalette;
   text = configuration: configuration.config.environment.etc."tmux.conf".text;
   bindings =
     lib.concatMap
@@ -67,6 +69,17 @@ in
       lib.hasInfix "set -g status-style 'bg=${palette.background_dark},fg=${palette.foreground}'" (
         text themed
       )
+      && lib.hasInfix "set -g window-style 'bg=${palette.background},fg=${palette.foreground}'" (
+        text themed
+      )
+      && !lib.hasInfix "set -g window-style " (text defaultConfiguration)
+      && builtins.all (
+        index:
+        lib.hasInfix "set -g pane-colours[${toString index}] '${builtins.elemAt terminalPalette index}'" (
+          text themed
+        )
+      ) (lib.range 0 15)
+      && !lib.hasInfix "pane-colours[" (text defaultConfiguration)
       && lib.hasInfix "set -g status-style 'bg=default,fg=default'" (text defaultConfiguration)
       && lib.hasInfix "set -g pane-active-border-style 'fg=magenta'" (text defaultConfiguration)
       && !lib.hasInfix "#" (

@@ -12,6 +12,7 @@ let
     assert(vim.api.nvim_get_hl(0, { name = "Normal" }).bg == nil,
       "the system theme hides the terminal's background: "
         .. vim.api.nvim_exec2("verbose highlight Normal", { output = true }).output)
+    dofile("${../../neovim/test/terminal-palette.lua}")({})
     assert(require("lazy.core.config").plugins.AstroNvim, "AstroNvim is absent")
     for name, plugin in pairs(require("lazy.core.config").plugins) do
       assert(plugin.dir:match("^/nix/store/"), "plugin source is outside the Nix store: " .. name)

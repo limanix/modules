@@ -1,0 +1,91 @@
+# Terminal ANSI slots 0-15, in order, from the linked upstream theme variants.
+
+# Catppuccin Mocha
+# https://github.com/catppuccin/ghostty/blob/92b40c1137b647bdc21f999c098d19d3f59a0227/themes/catppuccin-mocha.conf#L1-L16
+catppuccin-mocha = [
+  "#45475a", "#f38ba8", "#a6e3a1", "#f9e2af",
+  "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8",
+  "#585b70", "#f37799", "#89d88b", "#ebd391",
+  "#74a8fc", "#f2aede", "#6bd7ca", "#bac2de",
+]
+
+# TokyoNight Night
+# https://github.com/folke/tokyonight.nvim/blob/cdc07ac78467a233fd62c493de29a17e0cf2b2b6/extras/ghostty/tokyonight_night#L1-L16
+tokyo-night = [
+  "#15161e", "#f7768e", "#9ece6a", "#e0af68",
+  "#7aa2f7", "#bb9af7", "#7dcfff", "#a9b1d6",
+  "#414868", "#ff899d", "#9fe044", "#faba4a",
+  "#8db0ff", "#c7a9ff", "#a4daff", "#c0caf5",
+]
+
+# Dracula Classic
+# https://draculatheme.com/spec#ansi-color-palette
+dracula = [
+  "#21222c", "#ff5555", "#50fa7b", "#f1fa8c",
+  "#bd93f9", "#ff79c6", "#8be9fd", "#f8f8f2",
+  "#6272a4", "#ff6e6e", "#69ff94", "#ffffa5",
+  "#d6acff", "#ff92df", "#a4ffff", "#ffffff",
+]
+
+# Nord
+# https://github.com/nordtheme/alacritty/blob/9949642f3903e8fcb62bfc03f09410e3d78440c2/src/nord.yaml#L24-L41
+nord = [
+  "#3b4252", "#bf616a", "#a3be8c", "#ebcb8b",
+  "#81a1c1", "#b48ead", "#88c0d0", "#e5e9f0",
+  "#4c566a", "#bf616a", "#a3be8c", "#ebcb8b",
+  "#81a1c1", "#b48ead", "#8fbcbb", "#eceff4",
+]
+
+# Gruvbox Dark, medium contrast
+# https://github.com/morhetz/gruvbox-contrib/blob/master/st/gruvbox-dark.h#L3-L20
+gruvbox-dark = [
+  "#282828", "#cc241d", "#98971a", "#d79921",
+  "#458588", "#b16286", "#689d6a", "#a89984",
+  "#928374", "#fb4934", "#b8bb26", "#fabd2f",
+  "#83a598", "#d3869b", "#8ec07c", "#ebdbb2",
+]
+
+# Rosé Pine Main
+# https://github.com/rose-pine/kitty/blob/main/dist/rose-pine.conf#L23-L53
+rose-pine = [
+  "#26233a", "#eb6f92", "#31748f", "#f6c177",
+  "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4",
+  "#6e6a86", "#eb6f92", "#31748f", "#f6c177",
+  "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4",
+]
+
+# Kanagawa Wave
+# https://github.com/rebelot/kanagawa.nvim/blob/master/extras/ghostty/kanagawa-wave#L1-L16
+kanagawa-wave = [
+  "#16161d", "#c34043", "#76946a", "#c0a36e",
+  "#7e9cd8", "#957fb8", "#6a9589", "#c8c093",
+  "#727169", "#e82424", "#98bb6c", "#e6c384",
+  "#7fb4ca", "#938aa9", "#7aa89f", "#dcd7ba",
+]
+
+# Everforest Dark Medium
+# https://gist.github.com/sainnhe/6432f83181c4520ea87b5211fed27950#file-everforest-alacritty-md-L27-L48
+everforest-dark = [
+  "#475258", "#e67e80", "#a7c080", "#dbbc7f",
+  "#7fbbb3", "#d699b6", "#83c092", "#d3c6aa",
+  "#475258", "#e67e80", "#a7c080", "#dbbc7f",
+  "#7fbbb3", "#d699b6", "#83c092", "#d3c6aa",
+]
+
+# Solarized Light, the author's published sRGB values and 16-color slot order
+# https://ethanschoonover.com/solarized/#the-values
+solarized-light = [
+  "#073642", "#dc322f", "#859900", "#b58900",
+  "#268bd2", "#d33682", "#2aa198", "#eee8d5",
+  "#002b36", "#cb4b16", "#586e75", "#657b83",
+  "#839496", "#6c71c4", "#93a1a1", "#fdf6e3",
+]
+
+# GitHub Light Default
+# https://github.com/projekt0n/github-theme-contrib/blob/main/themes/kitty/github_light_default.conf#L20-L37
+github-light = [
+  "#24292f", "#cf222e", "#116329", "#4d2d00",
+  "#0969da", "#8250df", "#1b7c83", "#6e7781",
+  "#57606a", "#a40e26", "#1a7f37", "#633c01",
+  "#218bff", "#a475f9", "#3192aa", "#8c959f",
+]
