@@ -23,13 +23,16 @@ the side-by-side behavior described below.
 
 | Selector | PostgreSQL | Notes |
 | -- | -- | -- |
+| `lmx:postgres-19` | 19.x |  |
 | `lmx:postgres`, `lmx:postgres-18` | 18.x | Default |
 | `lmx:postgres-17` | 17.x |  |
 | `lmx:postgres-16` | 16.x |  |
 
-Lines marked `.x` come from the
-[base Nixpkgs revision](../../README.md#package-pins-and-unfree-permissions) and
-receive its patch releases with each catalog release.
+PostgreSQL 16, 17 and 18 follow the
+[base Nixpkgs revision](../../README.md#package-pins-and-unfree-permissions).
+PostgreSQL 19 follows the catalog's
+[pinned nixos-unstable revision](../../_shared/unstable.toml). Each line
+receives patch releases from its source as the catalog updates.
 
 Upstream support dates are listed in the
 [PostgreSQL versioning policy](https://www.postgresql.org/support/versioning/).
@@ -166,15 +169,14 @@ Select several lines to install them side by side:
 
 ```toml
 [nixos]
-modules = ["lmx:postgres-16", "lmx:postgres-17", "lmx:postgres-18"]
+modules = ["lmx:postgres-18", "lmx:postgres-19"]
 ```
 
 Use the versioned commands to choose a line:
 
 ```console
-postgres-16 --version
-postgres-17 --version
 postgres-18 --version
+postgres-19 --version
 ```
 
 Commands without a suffix, such as `postgres` and `psql`, come from the newest

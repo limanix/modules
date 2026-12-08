@@ -14,4 +14,9 @@
     package = "postgresql_18";
     endOfLife = false;
   };
+  "19" = {
+    source = "unstable";
+    package = "postgresql_19";
+    endOfLife = false;
+  };
 }
