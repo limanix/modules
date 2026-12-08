@@ -86,11 +86,13 @@ custom module.
 
 ## Appearance
 
-The colors come from the guest's theme. With the default `system` theme they are
-the terminal's own colors, and the status line has no background of its own: the
-terminal's shows through. Another theme in `[theme]` of `limanix.toml` draws the
-status line, borders and selection in its palette instead. The styles load
-before the restoration plugins, which preserve continuum's status-line hook.
+The colors come from the guest's theme. With the default `system` theme, panes
+and the status line use the terminal's default background. A named theme in
+`[theme]` of `limanix.toml` sets the default foreground and background of every
+pane, colors the status line, borders and selection, and sets the pane's 16 ANSI
+colors. Applications that set RGB colors keep the colors they chose. The styles
+load before the restoration plugins, which preserve continuum's status-line
+hook.
 
 The right side of the status line starts with the words of `lmx status --short`
 that need attention, such as `restart` or `disk-low`; it is empty when all is

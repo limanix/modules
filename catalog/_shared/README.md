@@ -351,6 +351,7 @@ in
 | `palette` | 18 role colors as `#rrggbb`; Catppuccin Mocha under `system` for explicit-color tools |
 | `dark` | Whether the palette uses a dark background |
 | `ansi` | Role mapping from [ansi.toml](ansi.toml): indices `0..15`, or `null` for terminal defaults |
+| `terminalPalette` | The 16 ANSI slot colors from [terminal-palettes.toml](terminal-palettes.toml), empty under `system` |
 | `colors` | `ansi` under `system`, otherwise `palette` |
 
 All fields except `name` are read-only. Equal `name` definitions agree;
@@ -374,8 +375,10 @@ backgrounds to the terminal so colors follow the Mac terminal's theme.
 To add a theme, provide `title`, `homepage`, `dark` and all roles in
 [themes.toml](themes.toml). Take colors from its Neovim colorscheme in locked
 Nixpkgs and its published palette; name those sources in a comment. Choose the
-nearest source color for a missing role. Update the theme-set expectations in
-[theme-tests.nix](test/theme-tests.nix); the tests also compare Catppuccin Mocha
+nearest source color for a missing role. Copy the corresponding terminal palette
+into [terminal-palettes.toml](terminal-palettes.toml) in ANSI slot order and
+record its source. Update the theme-set expectations in
+[theme-tests.nix](test/theme-tests.nix). The tests also compare Catppuccin Mocha
 with `pkgs.catppuccin`. See [theme integration](../README.md#colors-and-themes)
 for previews and module checks.
 

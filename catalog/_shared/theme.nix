@@ -3,6 +3,7 @@
 { config, lib, ... }:
 let
   themes = builtins.fromTOML (builtins.readFile ./themes.toml);
+  terminalPalettes = builtins.fromTOML (builtins.readFile ./terminal-palettes.toml);
   terminal = lib.mapAttrs (_: color: if color == "default" then null else color) (
     builtins.fromTOML (builtins.readFile ./ansi.toml)
   );
@@ -51,6 +52,15 @@ in
         The terminal color that stands for each role of `palette` with system: one of the
         terminal's 16 colors, or null for its default foreground or background.
       '';
+    };
+    terminalPalette = lib.mkOption {
+      type = lib.types.addCheck (lib.types.listOf (lib.types.strMatching "#[0-9a-fA-F]{6}")) (
+        colors: builtins.length colors == (if system then 0 else 16)
+      );
+      readOnly = true;
+      default = if system then [ ] else terminalPalettes.${name};
+      defaultText = lib.literalMD "the 16 ANSI slots of `name` in `terminal-palettes.toml`, empty for `system`";
+      description = "The theme's RGB colors for ANSI slots 0 through 15, in order.";
     };
     colors = lib.mkOption {
       type = lib.types.attrsOf (

@@ -13,7 +13,7 @@ let
     catppuccin = import ../../_shared/lib/catppuccin.nix theme.palette;
   }
   // lib.optionalAttrs (native != null) {
-    inherit (native) colorscheme transparent;
+    inherit (native) colorscheme;
     plugin = "${pluginSources}/theme";
   };
   packages = import ./packages.nix {
@@ -97,6 +97,10 @@ in
         elseif vim.fn.filereadable(config .. "/init.vim") == 1 then
           vim.cmd.source(vim.fn.fnameescape(config .. "/init.vim"))
         else
+          ${lib.optionalString (theme.name != "system") ''
+            dofile("${../../_shared/lib/terminal-palette.lua}")(
+              vim.json.decode([==[${builtins.toJSON theme.terminalPalette}]==]))
+          ''}
           local paths = vim.json.decode(table.concat(vim.fn.readfile("${paths}"), "\n"))
           local setup = dofile("${./init.lua}")
           setup(paths, vim.json.decode([==[${builtins.toJSON themeSettings}]==]))

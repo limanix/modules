@@ -33,11 +33,28 @@ nvim notes.md
 The `vi` and `vim` aliases also launch Neovim.
 
 With a theme other than `system` in `[theme]` of `limanix.toml`, Neovim uses the
-theme's own colorscheme, the same one as
-[AstroNvim](../astronvim/README.md#personal-configuration); a theme without one
-draws its palette with catppuccin-nvim. Your `init.lua` or `init.vim` runs after
-it and may choose another colorscheme. The `system` theme keeps Neovim's default
-colorscheme.
+colors and background of the theme's own colorscheme, the same as
+[AstroNvim](../astronvim/README.md#personal-configuration). A named theme
+without a native colorscheme uses its palette through catppuccin-nvim. Your
+`init.lua` or `init.vim` runs after the colorscheme loads and may choose another
+one. The `system` theme keeps Neovim's default colorscheme.
+
+For a named theme, new `:terminal` buffers use the catalog's 16 ANSI colors with
+`termguicolors` enabled. With `notermguicolors`, the outer terminal resolves the
+ANSI indices using its own palette. With `system`, Neovim uses its own terminal
+color settings.
+
+The catalog sets `b:terminal_color_*` for the new buffer. Neovim reads those
+values before `g:terminal_color_*`. To migrate a global override, set the
+buffer-local slot in your `init.lua`:
+
+```lua
+vim.api.nvim_create_autocmd("TermOpen", {
+  callback = function(event)
+    vim.b[event.buf].terminal_color_4 = "#112233"
+  end,
+})
+```
 
 ## Make Neovim the default editor
 

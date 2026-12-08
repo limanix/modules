@@ -11,6 +11,10 @@ let
     profileFor
     ;
   defaults = evaluate [ ./default.nix ];
+  solarized = evaluate [
+    ./default.nix
+    { lmx.capabilities.theme.name = "solarized-light"; }
+  ];
 in
 {
   eval = {
@@ -29,6 +33,12 @@ in
   run.commands = import ./test/smoke.nix {
     inherit pkgs;
     profile = profileFor defaults;
+    themeEditor = solarized.config.programs.neovim.finalPackage;
+    inherit (solarized.config.lmx.capabilities.theme) terminalPalette;
   };
-  builds.editor = defaults.config.programs.neovim.finalPackage;
+  builds = {
+    editor = defaults.config.programs.neovim.finalPackage;
+    themedEditor = solarized.config.programs.neovim.finalPackage;
+    solarizedColorscheme = pkgs.vimPlugins.nvim-solarized-lua;
+  };
 }

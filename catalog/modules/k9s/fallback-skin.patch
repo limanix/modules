@@ -1,0 +1,28 @@
+--- a/internal/ui/config.go
++++ b/internal/ui/config.go
+@@ -324,14 +324,22 @@
+ func (c *Configurator) loadSkinFile(synchronizer) {
+ 	invert := c.Config.K9s.IsInvert()
+-	skin, ok := c.activeSkin()
+-	if !ok {
++	fallback := os.Getenv("LMX_K9S_FALLBACK_SKIN")
++	skinFile := fallback
++	if skin, ok := c.activeSkin(); ok {
++		skinFile = config.SkinFileFromName(skin)
++	}
++	// Stock Reset unmarshals into existing styles. Clear fields the stock skin omits
++	// when entering or leaving the fallback, without discarding style listeners.
++	if fallback != "" && (skinFile == fallback || c.skinFile == fallback) {
++		c.Styles.K9s = config.NewStyles().K9s
++	}
++	if skinFile == "" {
+ 		slog.Debug("No custom skin found. Using stock skin")
+ 		c.updateStyles("", invert)
+ 		return
+ 	}
+ 
+-	skinFile := config.SkinFileFromName(skin)
+ 	slog.Debug("Loading skin file", slogs.Skin, skinFile)
+ 	c.Styles.Reset(invert)
+ 	if err := c.Styles.Load(skinFile, invert); err != nil {
+ 		if errors.Is(err, os.ErrNotExist) {

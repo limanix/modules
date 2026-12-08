@@ -35,8 +35,19 @@ let
   ];
   themed = evaluate [
     entry
-    { lmx.capabilities.theme.name = "tokyo-night"; }
+    { lmx.capabilities.theme.name = "solarized-light"; }
   ];
+  themeCheck = pkgs.writeText "astronvim-theme.lua" ''
+    assert(vim.g.colors_name == "solarized", "Solarized Light did not load")
+    assert(vim.api.nvim_get_hl(0, { name = "Normal" }).bg == 0xfdf6e3,
+      "Solarized Light did not set its editor background")
+    dofile("${../neovim/test/terminal-palette.lua}")(
+      vim.json.decode([==[${builtins.toJSON themed.config.lmx.capabilities.theme.terminalPalette}]==]))
+  '';
+  personalThemeCheck = pkgs.writeText "astronvim-personal-theme.lua" ''
+    assert(vim.g.lmx_personal and not package.loaded.lazy, "personal init did not replace bundled setup")
+    dofile("${../neovim/test/terminal-palette.lua}")({})
+  '';
   suppliedGopls = pkgs.writeShellScriptBin "gopls" ''
     test "$#" -ge 1 && test "$1" = --catalog-smoke || exit 64
     shift
@@ -104,7 +115,10 @@ let
       catalogPackages
       thirdPartyPackages
     ]
-    ++ [ pkgs.vimPlugins.catppuccin-nvim ]
+    ++ [
+      pkgs.vimPlugins.catppuccin-nvim
+      pkgs.vimPlugins.nvim-solarized-lua
+    ]
     ++ lib.optional (!(basePackages.plugins ? "folke/lazy.nvim")) pkgs.vimPlugins.lazy-nvim
   );
   pluginBuilds = builtins.listToAttrs (
@@ -121,7 +135,7 @@ in
 {
   eval = lineTests.eval // {
     theme = verify "the colorscheme follows the guest's theme" (
-      lib.hasInfix ''"colorscheme":"tokyonight-night"'' themed.config.programs.neovim.configure.customLuaRC
+      lib.hasInfix ''"colorscheme":"solarized"'' themed.config.programs.neovim.configure.customLuaRC
       && lib.hasInfix ''"name":"system"'' defaults.config.programs.neovim.configure.customLuaRC
     ) themed;
     optionalProviders = verify "language providers remain optional" (
@@ -158,6 +172,22 @@ in
     lineTests.run
     // features
     // {
+      theme =
+        let
+          inherit
+            (import ./test/smoke-helpers.nix {
+              inherit (themed) config;
+              inherit pkgs;
+            })
+            checkLua
+            runEditor
+            ;
+        in
+        runEditor "astronvim-theme" themed.config.programs.neovim.finalPackage ''
+          run_nvim -c ${lib.escapeShellArg (checkLua themeCheck)}
+          printf 'vim.g.lmx_personal = true\n' > "$XDG_CONFIG_HOME/nvim/init.lua"
+          run_nvim -c ${lib.escapeShellArg (checkLua personalThemeCheck)}
+        '';
       lspCommands = pkgs.runCommand "astronvim-lsp-commands" { } ''
         export HOME="$TMPDIR/home" XDG_CONFIG_HOME="$TMPDIR/config"
         export XDG_DATA_HOME="$TMPDIR/data" XDG_STATE_HOME="$TMPDIR/state" XDG_CACHE_HOME="$TMPDIR/cache"
@@ -177,6 +207,7 @@ in
     "catalogParsers-${metadata.default}" = catalogPackages.treesitter;
     "thirdPartyParsers-${metadata.default}" = thirdPartyPackages.treesitter;
     "editor-${metadata.default}" = defaults.config.programs.neovim.finalPackage;
+    "themedEditor-${metadata.default}" = themed.config.programs.neovim.finalPackage;
     "catalogEditor-${metadata.default}" = catalog.config.programs.neovim.finalPackage;
     "thirdPartyEditor-${metadata.default}" = thirdParty.config.programs.neovim.finalPackage;
   }
