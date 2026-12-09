@@ -115,11 +115,13 @@ stdenvNoCC.mkDerivation {
     mkdir -p "$dist"
     cp -a . "$dist/"
     install -Dm644 ${./LICENSE.upstream} "$out/share/licenses/terminal-browser/LICENSE"
+    # Full-frame replacements can flicker through tmux. Upstream probes animation support.
     makeWrapper "$dist/electron/pixel" "$out/bin/terminal-browser" \
       --set TERMINAL_BROWSER_DIST_ROOT "$dist" \
       --set TERMINAL_BROWSER_LAUNCHER "$out/bin/terminal-browser" \
       --set ELECTRON_RUN_AS_NODE 1 \
       --set-default TERMINAL_BROWSER_NO_TELEMETRY 1 \
+      --run 'if [[ -n "$TMUX" && ! -v TERMINAL_BROWSER_PRESENT ]]; then export TERMINAL_BROWSER_PRESENT=animation; fi' \
       --prefix PATH : ${lib.makeBinPath [ coreutils ]} \
       --add-flags "$dist/cli/dist/main.js"
     ln -sf "$out/bin/terminal-browser" "$dist/bin/terminal-browser"
