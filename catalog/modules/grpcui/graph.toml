@@ -1,0 +1,4 @@
+[grpcui]
+name = "gRPC UI"
+text = "Browser interface for calling gRPC methods."
+with = ["terminal-browser"]

@@ -273,6 +273,14 @@
       "with": []
     },
     {
+      "id": "grpcui",
+      "name": "gRPC UI",
+      "text": "Browser interface for calling gRPC methods.",
+      "kind": "modules",
+      "module": "grpcui",
+      "with": ["terminal-browser"]
+    },
+    {
       "id": "harlequin",
       "name": "Harlequin",
       "text": "Harlequin comes with the PostgreSQL adapter.",
