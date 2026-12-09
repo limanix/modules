@@ -289,6 +289,14 @@
       "with": ["theme"]
     },
     {
+      "id": "kind",
+      "name": "kind",
+      "text": "Run local Kubernetes clusters for manifest and chart tests.",
+      "kind": "modules",
+      "module": "kind",
+      "with": ["docker", "k9s"]
+    },
+    {
       "id": "postgres",
       "name": "PostgreSQL",
       "text": "Open the database in Harlequin, a terminal SQL IDE.",
