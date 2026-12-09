@@ -1,0 +1,4 @@
+[terminal-browser]
+name = "Terminal Browser"
+text = "Preview web apps in a Chromium browser."
+with = ["theme"]

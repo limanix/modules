@@ -311,6 +311,14 @@
       "kind": "modules",
       "module": "quarkus",
       "with": ["java", "docker"]
+    },
+    {
+      "id": "terminal-browser",
+      "name": "Terminal Browser",
+      "text": "Preview web apps in a Chromium browser.",
+      "kind": "modules",
+      "module": "terminal-browser",
+      "with": ["theme"]
     }
   ]
 }
