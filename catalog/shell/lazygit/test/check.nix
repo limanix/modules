@@ -15,6 +15,7 @@ let
     unstagedChangesColor = [ palette.red ];
     defaultFgColor = [ palette.foreground ];
     searchingActiveBorderColor = [ palette.yellow ];
+    authorColors."*" = palette.blue;
   };
 in
 config.programs.git.enable
@@ -25,5 +26,5 @@ config.programs.git.enable
   if name == "system" then
     !(settings ? gui)
   else
-    settings.gui.theme == expectedTheme && settings.gui.authorColors."*" == palette.blue
+    settings.gui.theme == expectedTheme && !(settings.gui ? authorColors)
 )
