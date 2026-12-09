@@ -127,8 +127,7 @@ return function(paths, theme)
   for repository, directory in pairs(paths.plugins) do
     table.insert(specs, { repository, dir = directory, optional = true, build = false })
   end
-  -- With the system theme, Neovim detects the terminal's background and chooses Latte or Mocha
-  -- for the text. Neovim also bundles a colorscheme called catppuccin; catppuccin-nvim is the plugin's.
+
   local system = theme.name == "system"
   local flavour = theme.dark and "mocha" or "latte"
   if theme.colorscheme then
@@ -166,6 +165,7 @@ return function(paths, theme)
         opts.treesitter.auto_install = false
         opts.treesitter.ensure_installed = {}
         local mappings = opts.mappings.n
+        mappings["<Leader>?"] = { function() dofile(paths.shortcuts)() end, desc = "Show contextual shortcuts" }
         mappings["<M-h>"] = { function() require("smart-splits").resize_left(3) end, desc = "Resize left" }
         mappings["<M-j>"] = { function() require("smart-splits").resize_down(3) end, desc = "Resize down" }
         mappings["<M-k>"] = { function() require("smart-splits").resize_up(3) end, desc = "Resize up" }
