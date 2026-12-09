@@ -30,7 +30,7 @@ let
   skin = (builtins.fromJSON package.skin.text).k9s;
   goChecks = patched.overrideAttrs (previous: {
     name = "${patched.name}-checks";
-    doCheck = stock.doCheck;
+    inherit (stock) doCheck;
     preCheck = (previous.preCheck or "") + ''
       cp ${./test/fallback_skin_test.go} internal/ui/limanix_skin_test.go
       cp ${./test/view_colors_test.go} internal/view/limanix_colors_test.go
