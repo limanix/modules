@@ -20,7 +20,7 @@ let
     { lmx.capabilities.theme.name = "catppuccin-mocha"; }
   ];
   inherit (themed.config.lmx.capabilities.theme) palette;
-  base = import ./package.nix { inherit pkgs; };
+  inherit (import ./package.nix { inherit pkgs; }) stock patched;
   packageFor =
     configuration:
     lib.findFirst (
@@ -28,10 +28,9 @@ let
     ) null configuration.config.environment.systemPackages;
   package = packageFor themed;
   skin = (builtins.fromJSON package.skin.text).k9s;
-  goChecks = base.overrideAttrs (previous: {
-    name = "${base.name}-checks";
-    inherit (base) goModules;
-    doCheck = pkgs.k9s.doCheck;
+  goChecks = patched.overrideAttrs (previous: {
+    name = "${patched.name}-checks";
+    inherit (stock) doCheck;
     preCheck = (previous.preCheck or "") + ''
       cp ${./test/fallback_skin_test.go} internal/ui/limanix_skin_test.go
       cp ${./test/view_colors_test.go} internal/view/limanix_colors_test.go
@@ -48,17 +47,18 @@ let
     '';
     installPhase = ''touch "$out"'';
   });
-  productionInputs = builtins.getContext ((base.postPatch or "") + (base.preCheck or ""));
+  productionInputs = builtins.getContext ((patched.postPatch or "") + (patched.preCheck or ""));
   checkInputs = builtins.getContext goChecks.preCheck;
   limanixInputs = builtins.getContext "${package.skin}${./test/fallback_skin_test.go}${./test/view_colors_test.go}";
 in
 {
   eval = {
-    system = verify "the system theme installs unmodified K9s" (
-      installed defaults pkgs.k9s && !(defaults.config.environment.variables ? K9S_SKIN)
+    system = verify "the system theme installs stock K9s" (
+      installed defaults stock && !(defaults.config.environment.variables ? K9S_SKIN)
     ) defaults;
     named = verify "a named theme supplies a fallback skin only to K9s" (
-      !installed themed pkgs.k9s
+      !installed themed stock
+      && package.version == stock.version
       && !(themed.config.environment.variables ? K9S_SKIN)
       && !(themed.config.environment.variables ? LMX_K9S_FALLBACK_SKIN)
       && skin.body.fgColor == palette.foreground
@@ -78,12 +78,12 @@ in
     buildIsolation =
       verify "named themes share a production package and run tests only in the catalog"
         (
-          !(base.doCheck or true)
+          !(patched.doCheck or true)
           && goChecks.doCheck
-          && goChecks.drvPath != base.drvPath
-          && goChecks.goModules.drvPath == base.goModules.drvPath
-          && package.unwrapped.drvPath == base.drvPath
-          && (packageFor otherTheme).unwrapped.drvPath == base.drvPath
+          && goChecks.drvPath != patched.drvPath
+          && goChecks.goModules.drvPath == stock.goModules.drvPath
+          && package.unwrapped.drvPath == patched.drvPath
+          && (packageFor otherTheme).unwrapped.drvPath == patched.drvPath
           && (packageFor otherTheme).skin.drvPath != package.skin.drvPath
           && lib.all (path: builtins.hasAttr path checkInputs && !builtins.hasAttr path productionInputs) (
             builtins.attrNames limanixInputs
@@ -111,8 +111,9 @@ in
         touch "$out"
       '';
   builds = {
-    k9s = base;
-    k9sGoModules = base.goModules;
+    k9s = patched;
+    k9sGoModules = stock.goModules;
+    stockK9s = stock;
     themedK9s = package;
   };
 }

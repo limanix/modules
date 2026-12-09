@@ -24,17 +24,13 @@ lookup. Run it inside the VM with the context you want to use.
 k9s --context my-context
 ```
 
-Run `k9s info` to see where K9s looks for its settings and data. Run
-`k9s version` to see the installed version from the catalog's
-[base Nixpkgs revision](../../README.md#package-pins-and-unfree-permissions).
-
 ## Colors
 
-The default `system` theme uses the standard Nixpkgs K9s package and its usual
-skin behavior. A named theme in `[theme]` of `limanix.toml` provides a fallback
-skin from the guest's palette. K9s first checks `K9S_SKIN`, the active context's
-skin, and the global `k9s.ui.skin` setting in its usual order. The fallback is
-used when none of those selects an existing skin file.
+The default `system` theme uses K9s with its usual skin behavior. A named theme
+in `[theme]` of `limanix.toml` provides a fallback skin from the guest's
+palette. K9s first checks `K9S_SKIN`, the active context's skin, and the global
+`k9s.ui.skin` setting in its usual order. The fallback is used when none of
+those selects an existing skin file.
 
 Keep personal skins in the K9s `skins` directory and select them through
 [K9s's own skin settings](https://k9scli.io/topics/skins/). The module's
