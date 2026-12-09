@@ -30,6 +30,31 @@ let
     end
     assert(require("lazy.core.config").options.install.missing == false)
     assert(require("lazy.core.config").options.checker.enabled == false)
+
+    vim.keymap.set("n", "<Space>ff", "<Nop>", { buffer = buffer })
+    vim.keymap.set("n", "<F6>", function() end, { buffer = buffer, desc = "Find files" })
+    local shortcuts = vim.fn.maparg("<Space>?", "n", false, true).callback
+    assert(type(shortcuts) == "function", "shortcuts mapping is missing")
+    shortcuts()
+    local picker = require("snacks").picker.get({ source = "lmx_shortcuts" })[1]
+    assert(picker and vim.wait(5000, function() return #picker:items() > 0 end), "shortcuts picker did not open")
+    local findFiles
+    for _, item in ipairs(picker:items()) do
+      assert(item.group ~= "LSP", "shortcuts offered LSP actions without a server")
+      if item.desc == "Find files" then findFiles = item end
+    end
+    assert(findFiles and findFiles.lhs == "<F6>", "shortcuts did not show the effective mapping")
+
+    local dispatched, input = false, vim.api.nvim_input
+    vim.api.nvim_input = function(keys)
+      if keys ~= "<F6>" then return input(keys) end
+      dispatched = vim.api.nvim_get_current_buf() == buffer
+      return #keys
+    end
+    picker.opts.confirm(picker, findFiles)
+    local restored = vim.wait(5000, function() return dispatched end)
+    vim.api.nvim_input = input
+    assert(restored, "shortcut was not sent to the original buffer")
   '';
   personalCheck =
     kind:

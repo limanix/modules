@@ -58,6 +58,7 @@ let
       lazy = "${pluginSources}/lazy.nvim";
       parsers = toString packages.parserDirectory;
       catppuccin = "${pluginSources}/catppuccin";
+      shortcuts = "${./shortcuts.lua}";
       servers = lib.mapAttrs' (
         identity: tool:
         lib.nameValuePair (serverName identity) {
@@ -79,7 +80,6 @@ in
     [
       ripgrep
       fd
-      # :TSInstall downloads with curl and compiles with tree-sitter and a C compiler.
       tree-sitter
       gcc
       curl

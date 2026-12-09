@@ -242,6 +242,11 @@ session behavior.
 
 Space is the leader key. Press it and pause for the shortcut hints. `Space e`
 opens the file explorer, `Space f f` finds files, and `Space g g` opens Lazygit.
+`Space ?` opens a searchable list of navigation, search, and LSP shortcuts for
+the current buffer. Press Enter to run a shortcut or Escape to close the list.
+If you move a shortcut to a different key, keep its mapping description so the
+list can find it.
+
 With the [tmux module](../tmux/README.md), `Ctrl-h/j/k/l` moves between editor
 splits and terminal panes; `Alt-h/j/k/l` resizes them. Smart-splits loads at
 startup to mark the active Neovim pane for tmux.

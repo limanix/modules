@@ -22,6 +22,14 @@ let
       assert(vim.wait(10000, function()
         return vim.treesitter.highlighter.active[buffer] ~= nil
       end), "language buffer has no active Tree-sitter highlighting")
+
+      vim.fn.maparg("<Space>?", "n", false, true).callback()
+      local picker = require("snacks").picker.get({ source = "lmx_shortcuts" })[1]
+      assert(picker and vim.wait(5000, function() return #picker:items() > 0 end), "shortcuts picker did not open")
+      assert(picker.title:find(client.name, 1, true), "shortcuts did not show the attached server")
+      assert(vim.iter(picker:items()):any(function(item) return item.desc == "LSP source action" end),
+        "shortcuts did not show a supported LSP action")
+      picker:close()
     '';
   # Exercise rustup's proxy with an offline Nixpkgs toolchain.
   rustToolchain = pkgs.symlinkJoin {
