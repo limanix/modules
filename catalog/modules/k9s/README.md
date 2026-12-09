@@ -26,11 +26,11 @@ k9s --context my-context
 
 ## Colors
 
-The default `system` theme uses K9s with its usual skin behavior.
-A named theme in `[theme]` of `limanix.toml` provides a fallback
-skin from the guest's palette. K9s first checks `K9S_SKIN`, the active context's
-skin, and the global `k9s.ui.skin` setting in its usual order. The fallback is
-used when none of those selects an existing skin file.
+The default `system` theme uses K9s with its usual skin behavior. A named theme
+in `[theme]` of `limanix.toml` provides a fallback skin from the guest's
+palette. K9s first checks `K9S_SKIN`, the active context's skin, and the global
+`k9s.ui.skin` setting in its usual order. The fallback is used when none of
+those selects an existing skin file.
 
 Keep personal skins in the K9s `skins` directory and select them through
 [K9s's own skin settings](https://k9scli.io/topics/skins/). The module's
