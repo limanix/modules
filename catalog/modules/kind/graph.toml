@@ -1,0 +1,4 @@
+[kind]
+name = "kind"
+text = "Run local Kubernetes clusters for manifest and chart tests."
+with = ["docker", "k9s"]
