@@ -48,14 +48,13 @@ Space is the leader key: press it and pause for hints. See
 
 ## Packages and state
 
-AstroNvim is pinned to 6.0.0. The bundled plugin list is read from that
-release's snapshot rather than maintained separately in the catalog. Plugin
-versions and compiled Tree-sitter parsers come from the catalog's
-[base Nixpkgs revision](../../README.md#package-pins-and-unfree-permissions),
-not the snapshot's version constraints. The editor uses these read-only sources
-directly; it does not clone plugins on first launch or update them when you log
-in. Apply a catalog update to update bundled plugins. Lazy's cache, lock file,
-sessions, and Mason installations remain in your user directories.
+AstroNvim is pinned to 6.0.0. Its release snapshot supplies the list of core
+plugins. Their versions and compiled Tree-sitter parsers come from the catalog's
+[base Nixpkgs revision](../../README.md#package-pins-and-unfree-permissions).
+The catalog also bundles ClaudeCode.nvim from base Nixpkgs and CodeCompanion
+from the unstable pin. The editor uses these read-only sources directly. Apply a
+catalog update to update bundled plugins. Lazy's cache, lock file, sessions, and
+Mason installations remain in your user directories.
 
 The base parser list is read from the pinned AstroNvim configuration, and the
 module adds parsers for Dockerfile, JSON, TOML and YAML files. Each selected
@@ -165,6 +164,45 @@ configurations that mason-nvim-dap defines for that debugger, started with the
 declared command. In a file of that language, `F5` asks which configuration to
 run, such as the program or the tests of the current file, and starts it. `F9`
 toggles a breakpoint, and `Space d` shows the other debugger keys.
+
+## Coding agents
+
+### Claude Code
+
+Add `lmx:claude` to the VM's `[nixos].modules` list and sign in to `claude`
+inside the VM. AstroNvim makes the integration available when the `claude`
+executable is on its `PATH`.
+
+| Keys | Action |
+| -- | -- |
+| `Space A c` | Open or hide the Claude Code terminal |
+| `Space A b` | Add the current file to the Claude Code session |
+| `Space A s` in Visual mode | Send the selected file and line range to Claude Code |
+| `Space A a` / `Space A d` | Accept or reject the proposed diff in Neovim |
+
+Start the session from the editor, select lines in a saved file and send them
+before writing your prompt. When Claude Code asks the editor to display a diff,
+review it in Neovim and use the accept or reject mapping.
+[Claude Code module](../../modules/claude/README.md) ·
+[ClaudeCode.nvim](https://github.com/coder/claudecode.nvim)
+
+### Codex
+
+Add `unstable:codex` and `unstable:codex-acp` to the VM's `[nixos].packages`
+list. Sign in to `codex` with ChatGPT inside the VM. CodeCompanion uses the
+`codex-acp` executable to connect to Codex and defaults to that sign-in method.
+
+| Keys | Action |
+| -- | -- |
+| `Space A o` | Open or hide the Codex chat |
+| `Space A t` in Visual mode | Add selected code to the open chat |
+| `Space A e` in Visual mode | Ask Codex to edit the selection |
+| `Space A r` | Review changes from the Codex chat in a Git project |
+
+After an inline edit, use `ga` to accept or `gr` to reject each hunk in the
+diff. The chat review is a beta feature that compares project files against the
+snapshot taken before the agent started editing. See the
+[CodeCompanion guide](https://github.com/olimorris/codecompanion.nvim/blob/v20.2.0/doc/guides/reviewing-changes.md).
 
 ## Personal configuration
 

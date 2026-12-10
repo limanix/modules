@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  pinned,
   lib,
   ...
 }:
@@ -39,7 +40,14 @@ in
     ++ map (
       version:
       lib.mkIf (builtins.length selected == 1 && builtins.elem version selected) (
-        (import ./implementation.nix version) { inherit config pkgs lib; }
+        (import ./implementation.nix version) {
+          inherit
+            config
+            pkgs
+            pinned
+            lib
+            ;
+        }
       )
     ) (builtins.attrNames releases)
   );
