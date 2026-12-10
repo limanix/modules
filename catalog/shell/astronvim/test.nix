@@ -9,6 +9,7 @@ let
     verify
     installed
     installedAsDeclared
+    sourceFor
     ;
   lineTests = import ../../_shared/test/lines.nix {
     inherit evalSystem pkgs lib;
@@ -79,6 +80,7 @@ let
     import ./packages.nix {
       inherit pkgs lib;
       version = builtins.head configuration.config.lmx.internal.astronvim.versions;
+      codecompanion = (sourceFor configuration "unstable").packages.vimPlugins.codecompanion-nvim;
       parsers = lib.unique (
         lib.concatMap (language: language.parsers) (
           builtins.attrValues (capability configuration).languages

@@ -2,6 +2,7 @@ version:
 {
   config,
   pkgs,
+  pinned,
   lib,
 }:
 let
@@ -16,8 +17,13 @@ let
     inherit (native) colorscheme;
     plugin = "${pluginSources}/theme";
   };
+  unstable = import ../../_shared/lib/source.nix {
+    source = "unstable";
+    inherit pkgs pinned;
+  };
   packages = import ./packages.nix {
     inherit pkgs lib version;
+    codecompanion = unstable.packages.vimPlugins.codecompanion-nvim;
     parsers = lib.unique (
       lib.concatMap (language: language.parsers) (
         builtins.attrValues config.lmx.capabilities.languageSupport.languages
@@ -75,6 +81,8 @@ let
   );
 in
 {
+  lmx.pins = unstable.pins;
+
   environment.systemPackages = lib.mkBefore (
     with pkgs;
     [

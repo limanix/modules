@@ -2,6 +2,7 @@
   pkgs,
   lib,
   version,
+  codecompanion,
   parsers ? [ ],
 }:
 let
@@ -78,5 +79,7 @@ assert lib.assertMsg (
     name = "astronvim-parsers";
     paths = lib.unique (lib.concatMap withDependencies treesitter.dependencies);
   };
-  plugins = lib.genAttrs repositories pluginFor;
+  plugins = lib.genAttrs (repositories ++ [ "coder/claudecode.nvim" ]) pluginFor // {
+    "olimorris/codecompanion.nvim" = codecompanion;
+  };
 }

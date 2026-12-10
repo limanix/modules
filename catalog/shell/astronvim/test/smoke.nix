@@ -14,6 +14,8 @@ let
         .. vim.api.nvim_exec2("verbose highlight Normal", { output = true }).output)
     dofile("${../../neovim/test/terminal-palette.lua}")({})
     assert(require("lazy.core.config").plugins.AstroNvim, "AstroNvim is absent")
+    assert(vim.fn.exists(":ClaudeCode") == 0, "Claude Code is available without its CLI")
+    assert(vim.fn.exists(":CodeCompanionChat") == 0, "Codex chat is available without its ACP adapter")
     for name, plugin in pairs(require("lazy.core.config").plugins) do
       assert(plugin.dir:match("^/nix/store/"), "plugin source is outside the Nix store: " .. name)
       assert(vim.fn.fnamemodify(plugin.dir, ":t") == name,
@@ -82,6 +84,11 @@ let
       assert(vim.fn.filereadable(vim.env.TMPDIR .. "/clipboard") == 0, "yank outside tmux used pbcopy")
     end
   '';
+  claudeFixture = pkgs.writeShellScriptBin "claude" ''
+    printf '%s\n' "$ENABLE_IDE_INTEGRATION" "$FORCE_CODE_TERMINAL" "$CLAUDE_CODE_SSE_PORT" > "$TMPDIR/claude-launch"
+    exec sleep 60
+  '';
+  codexFixture = pkgs.writeShellScriptBin "codex-acp" "exit 1";
 
 in
 {
@@ -101,6 +108,14 @@ in
   commands = runEditor "astronvim-startup" editor ''
     printf 'local value = 1\n' > example.lua
     run_nvim example.lua -c ${pkgs.lib.escapeShellArg (checkLua startupCheck)}
+  '';
+  claude = runEditor "astronvim-claude" editor ''
+    export PATH="${claudeFixture}/bin:$PATH"
+    run_nvim -c ${pkgs.lib.escapeShellArg (checkLua ./claude.lua)}
+  '';
+  codex = runEditor "astronvim-codex" editor ''
+    export PATH="${codexFixture}/bin:$PATH"
+    run_nvim -c ${pkgs.lib.escapeShellArg (checkLua ./codex.lua)}
   '';
   personalLua = runEditor "astronvim-personal-lua" editor ''
     printf 'vim.g.lmx_personal = "lua"\n' > "$XDG_CONFIG_HOME/nvim/init.lua"

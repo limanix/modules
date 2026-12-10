@@ -127,6 +127,44 @@ return function(paths, theme)
   for repository, directory in pairs(paths.plugins) do
     table.insert(specs, { repository, dir = directory, optional = true, build = false })
   end
+  if vim.fn.executable("claude") == 1 then
+    table.insert(specs, {
+      "coder/claudecode.nvim",
+      cmd = {
+        "ClaudeCode",
+        "ClaudeCodeAdd",
+        "ClaudeCodeSend",
+        "ClaudeCodeDiffAccept",
+        "ClaudeCodeDiffDeny",
+      },
+      keys = {
+        { "<Leader>Ac", "<cmd>ClaudeCode<cr>", desc = "Toggle Claude Code" },
+        { "<Leader>Ab", "<cmd>ClaudeCodeAdd %<cr>", desc = "Add buffer to Claude Code" },
+        { "<Leader>As", "<cmd>ClaudeCodeSend<cr>", mode = "x", desc = "Send selection to Claude Code" },
+        { "<Leader>Aa", "<cmd>ClaudeCodeDiffAccept<cr>", desc = "Accept Claude Code diff" },
+        { "<Leader>Ad", "<cmd>ClaudeCodeDiffDeny<cr>", desc = "Reject Claude Code diff" },
+      },
+      dependencies = { { "folke/snacks.nvim", opts = { terminal = { enabled = true } } } },
+      opts = {},
+    })
+  end
+  if vim.fn.executable("codex-acp") == 1 then
+    table.insert(specs, {
+      "olimorris/codecompanion.nvim",
+      cmd = { "CodeCompanion", "CodeCompanionChat", "CodeCompanionCodeReview" },
+      keys = {
+        { "<Leader>Ao", "<cmd>CodeCompanionChat Toggle<cr>", desc = "Toggle Codex chat" },
+        { "<Leader>At", ":CodeCompanionChat Add<cr>", mode = "x", desc = "Add selection to Codex chat" },
+        { "<Leader>Ae", ":CodeCompanion<cr>", mode = "x", desc = "Ask Codex to edit selection" },
+        { "<Leader>Ar", "<cmd>CodeCompanionCodeReview<cr>", desc = "Review Codex changes" },
+      },
+      dependencies = { "nvim-lua/plenary.nvim", "nvim-treesitter/nvim-treesitter" },
+      opts = {
+        adapters = { acp = { extend = { codex = { defaults = { auth_method = "chat-gpt" } } } } },
+        interactions = { chat = { adapter = "codex" }, inline = { adapter = "codex" } },
+      },
+    })
+  end
 
   local system = theme.name == "system"
   local flavour = theme.dark and "mocha" or "latte"
