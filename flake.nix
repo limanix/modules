@@ -3,7 +3,7 @@
   description = "LimaNix catalog base";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixos-lima = {
       url = "github:nixos-lima/nixos-lima/v0.2.1";
       inputs.nixpkgs.follows = "nixpkgs";
